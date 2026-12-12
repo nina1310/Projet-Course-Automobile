@@ -15,5 +15,4 @@ javac -encoding UTF-8 -d build/test-classes -cp "build/classes:$JUNIT_JAR" test/
 java -jar "$JUNIT_JAR" \
      --class-path "build/classes:build/test-classes" \
      --scan-class-path \
-     --reports-dir build/test-results \
-     --disable-banner
+     --reports-dir build/test-results
