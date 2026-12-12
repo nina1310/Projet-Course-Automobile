@@ -1,0 +1,9 @@
+.git
+.idea/
+.vscode/
+bin/
+out/
+build/
+!build/CourseAutomobile.jar
+*.log
+.env
