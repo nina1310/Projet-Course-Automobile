@@ -11,7 +11,7 @@ class CourseTest {
     /** Test 2 – Progression : après un tour, chaque voiture a avancé de sa vitesse. */
     @Test
     void progressionApresUnTour() {
-        Voiture ferrari = new Voiture("V1", "F40", "Ferrari", 25);
+        Voiture ferrari = new Voiture("V1", "F40", "Ferrari", 20);
         Voiture bmw = new Voiture("V2", "M3", "BMW", 15);
         Course course = new Course("C1", "Test", 100);
         course.ajouterParticipant(ferrari);
