@@ -1,6 +1,3 @@
-// Partie 3 – Pipeline CI/CD du projet Course automobile (pipeline déclaratif)
-// Récupère le code sur GitHub (Checkout SCM), compile avec javac, lance les tests JUnit,
-// puis crée et archive le jar (seulement si tous les tests passent).
 pipeline {
     agent any
 
@@ -10,13 +7,15 @@ pipeline {
     }
 
     triggers {
-        pollSCM('H/5 * * * *')   // Jenkins interroge GitHub environ toutes les 5 min
+        pollSCM('H/5 * * * *')
     }
 
     environment {
-        LANG = 'C.UTF-8'
-        JAR  = 'build/CourseAutomobile.jar'
-        MAIN = 'Main'
+        LANG      = 'C.UTF-8'
+        JAR       = 'build/CourseAutomobile.jar'
+        MAIN      = 'Main'
+        IMAGE     = 'course-automobile'
+        CONTENEUR = 'course-automobile'
     }
 
     stages {
@@ -29,7 +28,7 @@ pipeline {
 
         stage('Tests') {
             steps {
-                sh 'sh test.sh'   // code de retour 1 si un test échoue -> pipeline en échec
+                sh 'sh test.sh'
             }
             post {
                 always {
@@ -50,10 +49,31 @@ pipeline {
                 archiveArtifacts artifacts: 'build/*.jar', fingerprint: true
             }
         }
+
+        stage('Image Docker') {
+            steps {
+                sh 'docker build -t $IMAGE:$BUILD_NUMBER -t $IMAGE:latest .'
+            }
+        }
+
+        stage('Déploiement') {
+            steps {
+                sh 'docker rm -f $CONTENEUR || true'
+                sh 'docker run --name $CONTENEUR $IMAGE:$BUILD_NUMBER'
+            }
+        }
+
+        stage('Vérification') {
+            steps {
+                sh 'docker ps -a --filter name=$CONTENEUR'
+                sh 'docker logs $CONTENEUR | grep "CLASSEMENT FINAL"'
+                sh 'test "$(docker inspect --format "{{.State.ExitCode}}" $CONTENEUR)" = "0"'
+            }
+        }
     }
 
     post {
-        success { echo "Build ${env.BUILD_NUMBER} réussi" }
+        success { echo "Build ${env.BUILD_NUMBER} réussi : image ${env.IMAGE}:${env.BUILD_NUMBER} déployée" }
         failure { echo 'Build en échec : lire la Console Output' }
         always  { cleanWs() }
     }
